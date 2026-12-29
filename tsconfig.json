@@ -1,4 +1,5 @@
 {
+  "exclude": ["dist", "tests/fixtures"],
   "compilerOptions": {
     "target": "ESNext",
     "lib": ["ES2023"],
@@ -9,7 +10,6 @@
     "libReplacement": false,
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
-    "esModuleInterop": true,
     "strict": true,
     "skipLibCheck": true
   }

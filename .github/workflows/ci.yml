@@ -42,6 +42,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
+      - run: pnpm run test:dist
       - run: pnpm run test
 
   jsr-check:
@@ -56,4 +57,4 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
-      - run: npx jsr publish --dry-run
+      - run: pnpm exec jsr publish --dry-run

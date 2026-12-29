@@ -1,3 +1,5 @@
-allowBuilds:
-  esbuild: true
-  unrs-resolver: true
+ignoreWorkspaceRootCheck: true
+pmOnFail: warn
+
+overrides:
+  'giget@1>tar': ^8.2.3

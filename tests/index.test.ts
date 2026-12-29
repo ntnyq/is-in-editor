@@ -1,86 +1,122 @@
-import { isCI } from 'std-env'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { isInEditor } from '../src'
 
-const ENVS = [
-  // VSCode
-  'VSCODE_PID',
-  'VSCODE_CWD',
+const runtime = vi.hoisted(() => ({
+  isCI: false,
+}))
 
-  // Vim
-  'VIM',
-  // NeoVim
-  'NVIM',
+vi.mock(import('std-env'), async importOriginal => ({
+  ...(await importOriginal()),
+  get isCI() {
+    return runtime.isCI
+  },
+}))
 
-  // JetBrains IDE
-  'JETBRAINS_IDE',
-
-  // Emacs
-  'EMACS',
-  'EASK_EMACS',
-  'ELLSP_EMACS',
-  'INSIDE_EMACS',
-
-  // Zed
-  'ZED_IMPERSONATE',
+const editorCases = [
+  ['VSCODE_PID', '12345'],
+  ['VSCODE_CWD', '/home/user/project'],
+  ['VIM', '/usr/share/vim'],
+  ['NVIM', '/tmp/nvim.sock'],
+  ['JETBRAINS_IDE', 'WebStorm'],
+  ['INSIDE_EMACS', '30.1'],
+  ['ZED_ENVIRONMENT', 'cli'],
+  ['ZED_ENVIRONMENT', 'worktree-shell'],
 ]
 
-const EXTRA_EDITOR_ENVS = ['TERM_PROGRAM']
-
-function clearEditorEnvs() {
-  for (const env of [...ENVS, ...EXTRA_EDITOR_ENVS]) {
-    vi.stubEnv(env, '')
-  }
-}
+const terminalCases = [
+  ['TERM_PROGRAM', 'vscode'],
+  ['TERM_PROGRAM', 'zed'],
+  ['ZED_TERM', 'true'],
+  ['TERMINAL_EMULATOR', 'JetBrains-JediTerm'],
+  ['VIM_TERMINAL', '901'],
+  ['INSIDE_EMACS', '30.1,term:0.96'],
+  ['INSIDE_EMACS', '30.1,comint'],
+  ['TERM_PROGRAM', 'Terminus-Sublime'],
+  ['TERMINUS_SUBLIME', '1'],
+  ['RSTUDIO_TERM', 'terminal-1'],
+]
 
 describe('is-in-editor', () => {
   beforeEach(() => {
+    runtime.isCI = false
+
+    for (const [key] of [...editorCases, ...terminalCases]) {
+      vi.stubEnv(key, undefined)
+    }
+  })
+
+  afterEach(() => {
     vi.unstubAllEnvs()
-    clearEditorEnvs()
   })
 
-  it('should return false since it is not run in editor', () => {
+  it('returns false without editor signals', () => {
     expect(isInEditor()).toBe(false)
-  })
-
-  it('should return false when env CI is set', async () => {
-    vi.stubEnv('CI', '1')
-    vi.resetModules()
-    const { isInEditor: isInEditorWithCI } = await import('../src')
-
-    expect(isInEditorWithCI()).toBe(false)
-  })
-
-  // In CI, isInEditor intentionally returns false regardless of editor envs.
-  it.skipIf(isCI)(
-    'should return true in loose mode for VSCode terminal',
-    () => {
-      vi.stubEnv('TERM_PROGRAM', 'vscode')
-
-      expect(isInEditor({ mode: 'loose' })).toBe(true)
-    },
-  )
-
-  it('should return false in strict mode for VSCode terminal', () => {
-    vi.stubEnv('TERM_PROGRAM', 'vscode')
-
     expect(isInEditor({ mode: 'strict' })).toBe(false)
   })
 
-  // This assertion is meaningful only outside CI due to the CI short-circuit.
-  it.skipIf(isCI)(
-    'should still return true in strict mode for non-terminal VSCode env',
-    () => {
-      vi.stubEnv('VSCODE_PID', '1')
+  it.each(editorCases)('detects %s=%s in both modes', (key, value) => {
+    vi.stubEnv(key, value)
 
-      expect(isInEditor({ mode: 'strict' })).toBe(true)
+    expect(isInEditor()).toBe(true)
+    expect(isInEditor({ mode: 'strict' })).toBe(true)
+  })
+
+  it.each([...editorCases, ...terminalCases])(
+    'ignores %s=%s in CI',
+    (key, value) => {
+      vi.stubEnv(key, value)
+      runtime.isCI = true
+
+      expect(isInEditor({ mode: 'loose' })).toBe(false)
+      expect(isInEditor({ mode: 'strict' })).toBe(false)
     },
   )
 
-  // Same as above: all positive editor detections are masked in CI.
-  it.skipIf(isCI).each(ENVS)('should return true when env %s is set', env => {
-    vi.stubEnv(env, '1')
+  it.each(terminalCases)('excludes %s=%s only in strict mode', (key, value) => {
+    vi.stubEnv(key, value)
 
     expect(isInEditor()).toBe(true)
+    expect(isInEditor({ mode: 'loose' })).toBe(true)
+    expect(isInEditor({ mode: 'strict' })).toBe(false)
+  })
+
+  it.each<Record<string, string>>([
+    { TERM_PROGRAM: 'vscode', VSCODE_PID: '12345' },
+    { TERM_PROGRAM: 'vscode', NVIM: '/tmp/nvim.sock' },
+    { ZED_TERM: 'true', ZED_ENVIRONMENT: 'worktree-shell' },
+    { VIM_TERMINAL: '901', VIM: '/usr/share/vim' },
+    { TERMINAL_EMULATOR: 'JetBrains-JediTerm', JETBRAINS_IDE: 'WebStorm' },
+  ])('prioritizes the terminal marker in %o', signals => {
+    for (const [key, value] of Object.entries(signals)) {
+      vi.stubEnv(key, value)
+    }
+
+    expect(isInEditor()).toBe(true)
+    expect(isInEditor({ mode: 'strict' })).toBe(false)
+    runtime.isCI = true
+    expect(isInEditor()).toBe(false)
+  })
+
+  it.each([
+    ['TERM_PROGRAM', 'iTerm.app'],
+    ['TERMINAL_EMULATOR', 'other'],
+    ['TERMINUS_SUBLIME', '0'],
+    ['ZED_TERM', 'false'],
+    ['ZED_IMPERSONATE', 'user'],
+    ['EMACS', '/usr/bin/emacs'],
+    ['ELLSP_EMACS', '1'],
+    ['EASK_EMACS', '1'],
+  ])('ignores %s=%s', (key, value) => {
+    vi.stubEnv(key, value)
+
+    expect(isInEditor()).toBe(false)
+    expect(isInEditor({ mode: 'strict' })).toBe(false)
+  })
+
+  it('ignores empty and disabled editor signals', () => {
+    vi.stubEnv('VIM', '')
+    vi.stubEnv('NVIM', 'false')
+
+    expect(isInEditor()).toBe(false)
   })
 })

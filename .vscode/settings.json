@@ -1,13 +1,14 @@
 {
   "oxc.enable": true,
   "eslint.enable": false,
-  "prettier.enable": false,
   "editor.formatOnSave": true,
   "editor.defaultFormatter": "oxc.oxc-vscode",
   "editor.codeActionsOnSave": {
+    "source.format.oxc": "explicit",
     "source.fixAll.oxc": "explicit"
   },
   "js/ts.experimental.useTsgo": true,
+  "js/ts.tsdk.path": "node_modules/typescript",
   "cSpell.words": [
     "antfu",
     "bumpp",
@@ -21,8 +22,10 @@
     "oxfmt",
     "oxlint",
     "pnpm",
+    "RSTUDIO",
     "tsdown",
     "tsgo",
+    "tsgolint",
     "unrs",
     "unstub",
     "vite",

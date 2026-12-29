@@ -26,32 +26,49 @@ pnpm add is-in-editor
 ```ts
 import { isInEditor } from 'is-in-editor'
 
-isInEditor()
-// => true if running in an editor
-
-isInEditor({ mode: 'strict' })
-// => false if only running in an editor terminal
+// In a VS Code terminal outside CI with TERM_PROGRAM=vscode
+isInEditor() // => true
+isInEditor({ mode: 'loose' }) // => true
+isInEditor({ mode: 'strict' }) // => false
 ```
 
-### Options
+### API
 
-`isInEditor(options?)`
+`isInEditor(options?: IsInEditorOptions): boolean`
 
-- `mode` (`'loose' | 'strict'`, default: `'loose'`)
+The package exports the `IsInEditorOptions` type. Its only field, `mode`, is optional. The default `'loose'` mode includes recognized editor terminals. Use `'strict'` to exclude them.
 
-`loose` mode treats editor-hosted terminals as in-editor.
+Both modes return `false` in CI environments detected by `std-env`. Outside CI, the result depends on the environment variables visible to the current process.
 
-`strict` mode excludes editor-hosted terminals and only detects non-terminal editor runtime.
+| Environment                                                | `loose` | `strict` |
+| ---------------------------------------------------------- | ------- | -------- |
+| Recognized editor terminal, even with editor variables set | `true`  | `false`  |
+| Editor variables only                                      | `true`  | `true`   |
+| No recognized variables                                    | `false` | `false`  |
 
 ## Supported Editors and IDEs
 
-- [Emacs](https://www.gnu.org/software/emacs/)
-- [JetBrains IDE](https://www.jetbrains.com/)
-- [NeoVim](https://neovim.io/)
-- [Vim](https://www.vim.org/)
-- [VSCode](https://code.visualstudio.com/)
-- [VSCodium](https://vscodium.com/)
-- [Zed](https://zed.dev/)
+Any one matching variable in a column is enough. A dash means there is no dedicated check for that context.
+
+- For a variable listed by name alone, any nonempty value except the exact string `'false'` counts, including `'0'` and `'False'`.
+- For `NAME=value` entries, the value must match exactly, including case.
+
+| Editor                                                                          | Editor variables           | Terminal variables                                      |
+| ------------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------- |
+| [Emacs](https://www.gnu.org/software/emacs/)                                    | `INSIDE_EMACS`             | `INSIDE_EMACS` containing a `,comint` or `,term` marker |
+| [JetBrains IDEs](https://www.jetbrains.com/)                                    | `JETBRAINS_IDE`            | `TERMINAL_EMULATOR=JetBrains-JediTerm`                  |
+| [Neovim](https://neovim.io/)                                                    | `NVIM`                     | —                                                       |
+| [RStudio](https://posit.co/products/open-source/rstudio/)                       | —                          | `RSTUDIO_TERM`                                          |
+| [Sublime Text with Terminus](https://github.com/randy3k/Terminus)               | —                          | `TERM_PROGRAM=Terminus-Sublime`, `TERMINUS_SUBLIME=1`   |
+| [Vim](https://www.vim.org/)                                                     | `VIM`                      | `VIM_TERMINAL`                                          |
+| [VS Code](https://code.visualstudio.com/) and [VSCodium](https://vscodium.com/) | `VSCODE_PID`, `VSCODE_CWD` | `TERM_PROGRAM=vscode`                                   |
+| [Zed](https://zed.dev/)                                                         | `ZED_ENVIRONMENT`          | `ZED_TERM=true`, `TERM_PROGRAM=zed`                     |
+
+In `INSIDE_EMACS`, the terminal marker must end the value or be followed by a colon or comma. For example, `30.1,term`, `30.1,term:0.96`, and `30.1,comint,other` all match.
+
+VS Code derivatives use the same checks when they expose the variables listed above.
+
+Child processes can inherit variables from a parent terminal. For example, Neovim sets `NVIM` for both jobs and terminal sessions, so both modes return `true` when only `NVIM` is present. If Neovim also inherits `TERM_PROGRAM=vscode`, strict mode returns `false`.
 
 ## Credits
 

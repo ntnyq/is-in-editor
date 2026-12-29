@@ -20,7 +20,10 @@
     "name": "ntnyq",
     "email": "ntnyq13@gmail.com"
   },
-  "repository": "ntnyq/is-in-editor",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ntnyq/is-in-editor.git"
+  },
   "files": [
     "dist"
   ],
@@ -47,24 +50,28 @@
     "release:check": "run-s lint typecheck test",
     "release:version": "bumpp",
     "test": "vitest",
-    "typecheck": "tsgo --noEmit"
+    "test:dist": "tsc --ignoreConfig --noEmit --strict --module nodenext tests/fixtures/smoke.mts && node tests/fixtures/smoke.mts",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@typescript/native-preview": "^7.0.0-dev.20260707.2",
+    "@ntnyq/linter-rules": "^0.1.0",
     "bumpp": "^12.3.0",
+    "changelogithub": "15.0.5",
     "husky": "^9.1.7",
-    "jsr": "^0.14.3",
+    "jsr": "^0.16.1",
     "nano-staged": "^1.0.2",
-    "npm-run-all2": "^9.0.4",
-    "oxfmt": "^0.75.0",
-    "oxlint": "^1.90.0",
+    "npm-run-all2": "^9.1.0",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "std-env": "^4.3.0",
-    "tsdown": "^0.23.4",
-    "vitest": "^5.0.5"
+    "tsdown": "^0.23.13",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   },
   "nano-staged": {
-    "*.{js,ts,mjs,tsx}": "oxlint --fix",
+    "*.{js,ts,mjs,tsx}": "oxlint --fix --no-error-on-unmatched-pattern",
     "*": "oxfmt --no-error-on-unmatched-pattern"
   },
-  "packageManager": "pnpm@12.17.0"
+  "packageManager": "pnpm@12.31.0"
 }

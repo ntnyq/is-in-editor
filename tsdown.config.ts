@@ -5,9 +5,7 @@ export default defineConfig({
   deps: {
     onlyBundle: ['std-env'],
   },
-  dts: {
-    generator: 'tsgo',
-  },
+  dts: true,
   entry: ['src/index.ts'],
   minify: 'dce-only',
   platform: 'node',

@@ -1,9 +1,5 @@
 name: Release
 
-permissions:
-  id-token: write # Required for OIDC
-  contents: write
-
 on:
   push:
     tags:
@@ -11,20 +7,27 @@ on:
 
 jobs:
   release:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
 
-      - run: npx changelogithub
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec changelogithub
         env:
           GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
 
   publish-npm:
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -36,10 +39,12 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
-      - run: npm install -g npm@latest
       - run: npm publish
 
   publish-jsr:
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -50,4 +55,4 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
-      - run: npx jsr publish
+      - run: pnpm exec jsr publish
