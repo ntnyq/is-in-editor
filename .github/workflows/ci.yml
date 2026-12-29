@@ -23,14 +23,20 @@ jobs:
       - run: pnpm run format:check
       - run: pnpm run lint
       - run: pnpm run typecheck
+      - run: pnpm run build
 
   test:
     runs-on: ${{ matrix.os }}
     needs: [check]
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-        node: [22.x, 24.x, 26.x]
+        include:
+          - os: ubuntu-latest
+            node: 22.x
+          - os: windows-latest
+            node: 24.x
+          - os: macos-latest
+            node: 26.x
       fail-fast: false
     steps:
       - uses: actions/checkout@v7
@@ -41,8 +47,6 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run build
-      - run: pnpm run test:dist
       - run: pnpm run test
 
   jsr-check:

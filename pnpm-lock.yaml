@@ -189,13 +189,13 @@ importers:
   .:
     devDependencies:
       '@ntnyq/linter-rules':
-        specifier: ^0.1.0
-        version: 0.1.0(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))(vitest@5.1.2(vite@8.4.6(jiti@2.7.0)(yaml@2.9.1)))
+        specifier: ^0.2.0
+        version: 0.2.0(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))(vitest@5.1.2(vite@8.4.6(jiti@2.7.0)(yaml@2.9.1)))
       bumpp:
         specifier: ^12.3.0
         version: 12.3.0
       changelogithub:
-        specifier: 15.0.5
+        specifier: ^15.0.5
         version: 15.0.5
       husky:
         specifier: ^9.1.7
@@ -247,8 +247,17 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@ntnyq/linter-rules@0.1.0':
-    resolution: {integrity: sha512-BBZJPZXqZeKSPxjju/L0p67Sk4BALsHdRzl5MafTI1JscOiZWxsFtY7GvdKVmubEl6N8L9iXD6td65ewtD3ZEA==}
+  '@ntnyq/linter-rules@0.2.0':
+    resolution: {integrity: sha512-klSsow4z2L31FvrWRKp+kdW3l/wfzTWTBWL5Wi++dBf1OCTI/XIWfs1cG07zicMvCf6/e/nr36XyO1K3inY+Zw==}
+    engines: {node: ^22.19.0 || >=24}
+    peerDependencies:
+      eslint: ^10.0.0
+      oxlint: ^1.94.0
+    peerDependenciesMeta:
+      eslint:
+        optional: true
+      oxlint:
+        optional: true
 
   '@oxc-project/types@0.164.0':
     resolution: {integrity: sha512-1JjEcP70HexWwqyVcprAljkmeuPuX455ayiUrqnbXEt3NeN/N0+qxCkln3Gywccyd625TfmrqY3nwoLyKO6r6g==}
@@ -885,6 +894,9 @@ packages:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
 
+  change-case@5.4.4:
+    resolution: {integrity: sha512-HRQyTk2/YPEkt9TnUPbOpr64Uw3KOicFWPVBb+xiHvd6eBx/qPr9xqfBFDT8P2vWsvvz4jbEkfDe71W3VyNu2w==}
+
   changelogen@0.5.7:
     resolution: {integrity: sha512-cTZXBcJMl3pudE40WENOakXkcVtrbBpbkmSkM20NdRiUqa4+VYRdXdEsgQ0BNQ6JBE2YymTNWtPKVF7UCTN5+g==}
     hasBin: true
@@ -1235,8 +1247,8 @@ packages:
       vite-plus:
         optional: true
 
-  oxlint-plugin-kit@0.2.1:
-    resolution: {integrity: sha512-6Ns3hGJj8zKb+Q94QDWvlzKVOsVt9bbUGTi+NceKmANJ8VNyvQ6dF0vFzTDPg67SSxaaIgxZTjnJ1HLS87R6Bg==}
+  oxlint-plugin-kit@0.4.0:
+    resolution: {integrity: sha512-+pH9Y6Vd5MRFjQvjVkaXaXqZJ6dY2mNwE8unsw3jeBd3Z3KoDap4aBx/FaNOrKaJVWcugz14c3+F/sLByYD+9A==}
     peerDependencies:
       oxlint: ^1.94.0
       vitest: ^4.0.0 || ^5.0.0
@@ -1465,6 +1477,9 @@ packages:
   ufo@1.6.4:
     resolution: {integrity: sha512-JFNbkD1Svwe0KvGi8GOeLcP4kAWQ609twvCdcHxq1oSL8svv39ZuSvajcD8B+5D0eL4+s1Is2D/O6KN3qcTeRA==}
 
+  uncase@0.3.0:
+    resolution: {integrity: sha512-8CUer3k7QgMltjQidnNKSLAwGiZdtN4y5k+jEPk7kvLsUTG2SLfcVBoK7L2WD2rDFaGQIkWdaISuYHINMbLMqA==}
+
   unconfig-core@7.5.0:
     resolution: {integrity: sha512-Su3FauozOGP44ZmKdHy2oE6LPjk51M/TRRjHv2HNCWiDvfvCoxC2lno6jevMA91MYAdCdwP05QnWdWpSbncX/w==}
 
@@ -1611,13 +1626,15 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@ntnyq/linter-rules@0.1.0(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))(vitest@5.1.2(vite@8.4.6(jiti@2.7.0)(yaml@2.9.1)))':
+  '@ntnyq/linter-rules@0.2.0(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))(vitest@5.1.2(vite@8.4.6(jiti@2.7.0)(yaml@2.9.1)))':
     dependencies:
       '@eslint/core': 1.2.1
       '@oxlint/plugins': 1.99.0
-      oxlint-plugin-kit: 0.2.1(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))(vitest@5.1.2(vite@8.4.6(jiti@2.7.0)(yaml@2.9.1)))
+      oxlint-plugin-kit: 0.4.0(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))(vitest@5.1.2(vite@8.4.6(jiti@2.7.0)(yaml@2.9.1)))
+      uncase: 0.3.0
+    optionalDependencies:
+      oxlint: 1.99.0(oxlint-tsgolint@7.1.2000)
     transitivePeerDependencies:
-      - oxlint
       - vitest
 
   '@oxc-project/types@0.164.0': {}
@@ -1986,6 +2003,8 @@ snapshots:
 
   chai@6.3.0: {}
 
+  change-case@5.4.4: {}
+
   changelogen@0.5.7:
     dependencies:
       c12: 1.11.2
@@ -2302,7 +2321,7 @@ snapshots:
       '@oxfmt/binding-win32-ia32-msvc': 0.84.0
       '@oxfmt/binding-win32-x64-msvc': 0.84.0
 
-  oxlint-plugin-kit@0.2.1(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))(vitest@5.1.2(vite@8.4.6(jiti@2.7.0)(yaml@2.9.1))):
+  oxlint-plugin-kit@0.4.0(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))(vitest@5.1.2(vite@8.4.6(jiti@2.7.0)(yaml@2.9.1))):
     dependencies:
       '@oxlint/plugins': 1.99.0
     optionalDependencies:
@@ -2528,6 +2547,10 @@ snapshots:
       '@typescript/typescript-win32-x64': 7.1.2
 
   ufo@1.6.4: {}
+
+  uncase@0.3.0:
+    dependencies:
+      change-case: 5.4.4
 
   unconfig-core@7.5.0:
     dependencies:

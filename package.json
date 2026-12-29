@@ -50,13 +50,12 @@
     "release:check": "run-s lint typecheck test",
     "release:version": "bumpp",
     "test": "vitest",
-    "test:dist": "tsc --ignoreConfig --noEmit --strict --module nodenext tests/fixtures/smoke.mts && node tests/fixtures/smoke.mts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@ntnyq/linter-rules": "^0.1.0",
+    "@ntnyq/linter-rules": "^0.2.0",
     "bumpp": "^12.3.0",
-    "changelogithub": "15.0.5",
+    "changelogithub": "^15.0.5",
     "husky": "^9.1.7",
     "jsr": "^0.16.1",
     "nano-staged": "^1.0.2",

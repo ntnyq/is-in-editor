@@ -18,7 +18,6 @@
     "**/*.min.*",
     "**/node_modules/**",
     "**/dist/**",
-    "**/fixtures/**",
   ],
   "insertFinalNewline": true,
   "jsxSingleQuote": true,
